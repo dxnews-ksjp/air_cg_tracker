@@ -129,6 +129,35 @@ small { font-size: 12px; color: var(--text-2); }
 .today-label { margin-left: auto; font-size: 12px; color: #c9d6ea; }
 
 .container { max-width: 1440px; margin: 0 auto; padding: 20px; outline: none; }
+
+/* ---------- ログイン画面（デモ用） ---------- */
+.login-screen { display: none; }
+body.logged-out .app-header, body.logged-out .layout { display: none; }
+body.logged-out .login-screen {
+  display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+  min-height: calc(100vh * var(--vh-scale, 1));
+  background: var(--header-bg, linear-gradient(90deg, #e4d9ff, #e4efff));
+}
+.login-card {
+  width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px;
+  padding: 28px 28px 22px; border-radius: 20px;
+  background: rgba(255, 255, 255, .6); border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: 0 8px 32px rgba(60, 50, 120, .16);
+  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+.login-character { align-self: center; width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(60, 50, 120, .18)); }
+.login-title { font-size: 20px; text-align: center; color: #2b2457; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.login-lead { margin: 0; font-size: 13px; color: var(--text-2); text-align: center; }
+.login-card .field input { width: 100%; background: rgba(255, 255, 255, .85); }
+.login-error { margin: 0; font-size: 13px; font-weight: 700; color: #c62828; }
+.login-btn { min-height: 42px; font-size: 15px; margin-top: 4px; }
+.login-note { margin: 4px 0 0; font-size: 11px; line-height: 1.5; font-weight: 700; color: #c62828; }
+.logout-btn {
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  padding: 4px 10px; border-radius: 6px; color: #2b2457;
+  background: rgba(255, 255, 255, .55); border: 1px solid rgba(255, 255, 255, .85);
+}
+.logout-btn:hover { background: rgba(255, 255, 255, .8); }
 /* ヘッダー直下に固定表示する「今日のまとめ」（スクロールしても画面上部に残る） */
 .assistant-slot {
   position: sticky; top: var(--header-h); z-index: 15;
@@ -715,4 +744,16 @@ body:has(#assistant-slot:empty) .app-header { box-shadow: 0 10px 18px -14px rgba
   .app-header .brand-name { font-size: 14px; }
   .app-header .logo { font-size: 17px; }
   .app-header .demo-tag { font-size: 10px; padding: 1px 4px; }
+}
+
+/* スマホ：ヘッダーにアプリ名・日付・ログアウトを1行で収める */
+@media (max-width: 720px) {
+  .app-header .tl-pre, .app-header .tl-year { display: none; }
+  .logout-btn { font-size: 11px; padding: 3px 7px; }
+}
+@media (max-width: 380px) {
+  .app-header { gap: 0 6px; }
+  .app-header .brand { gap: 5px; }
+  .app-header .brand-name { font-size: 13px; }
+  .logout-btn { padding: 2px 5px; }
 }

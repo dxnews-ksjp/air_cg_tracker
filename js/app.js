@@ -32,6 +32,7 @@
   }
 
   async function route() {
+    if (!App.auth.isLoggedIn()) return; // ログインするまで画面は作らない
     const hash = location.hash || '#/progress';
     const r = routes.find((x) => x.re.test(hash));
     if (!r) { location.replace('#/progress'); return; }
@@ -63,21 +64,62 @@
     return route().then(() => window.scrollTo(0, y));
   };
 
+  /** ヘッダーの日付（スマホでは「今日：」と年を省いて短く表示） */
+  function setTodayLabel(d) {
+    document.getElementById('today-label').innerHTML =
+      '<span class="tl-pre">今日：</span><span class="tl-year">' + d.slice(0, 4) + '/</span>' + U.fmtDate(d);
+  }
+
   async function start() {
     await App.repo.init();
-    document.getElementById('today-label').textContent = '今日：' + U.fmtDate(U.today(), true);
+    setTodayLabel(U.today());
     window.addEventListener('hashchange', route);
     // 日付が変わったら（タブを開きっぱなしの場合）遅延判定を更新
     let day = U.today();
     setInterval(() => {
       if (U.today() !== day) {
         day = U.today();
-        document.getElementById('today-label').textContent = '今日：' + U.fmtDate(day, true);
+        setTodayLabel(day);
         App.refresh();
       }
     }, 60 * 1000);
-    if (!location.hash) location.replace('#/progress');
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      App.auth.logout();
+      location.replace(location.pathname + location.search); // ページを読み込み直してログイン画面に戻す
+    });
+    if (App.auth.isLoggedIn()) enterApp(); else showLogin();
+  }
+
+  /** ログイン後：アプリ本体を表示する */
+  function enterApp() {
+    document.body.classList.remove('logged-out');
+    if (!location.hash || location.hash === '#/login') location.replace('#/progress');
     route();
+  }
+
+  /** ログイン画面を表示する（デモ用のダミーログイン） */
+  function showLogin() {
+    document.body.classList.add('logged-out');
+    const form = document.getElementById('login-form');
+    const err = form.querySelector('.login-error');
+    form.loginId.focus();
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      if (!form.loginId.value.trim() || !form.loginPw.value) {
+        err.textContent = 'IDとパスワードを入力してください。'; err.hidden = false; return;
+      }
+      let ok = false;
+      try { ok = await App.auth.login(form.loginId.value, form.loginPw.value); }
+      catch (ex) { err.textContent = ex.message; err.hidden = false; return; }
+      if (!ok) {
+        err.textContent = 'IDまたはパスワードが正しくありません。';
+        err.hidden = false; form.loginPw.value = ''; form.loginPw.focus();
+        return;
+      }
+      form.reset();
+      enterApp();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', start);
