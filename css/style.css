@@ -136,8 +136,8 @@ body.logged-out .app-header, body.logged-out .layout { display: none; }
 body.logged-out .login-screen {
   display: flex; align-items: center; justify-content: center; padding: 24px 16px;
   min-height: calc(100vh * var(--vh-scale, 1));
-  /* 左上：淡い水色 → 右下：紫 の斜めのグラデーション */
-  background: linear-gradient(135deg, #dff1ff 0%, #dcdcff 45%, #c6b2ff 100%);
+  /* 左上：淡い水色 → 右下：濃い紫 の斜めのグラデーション（ヘッダーと共通） */
+  background: var(--brand-gradient); background-attachment: fixed;
 }
 .login-card {
   width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px;
@@ -697,7 +697,11 @@ legend { font-weight: 700; font-size: 13px; color: var(--text-2); padding: 0 6px
    ============================================================ */
 :root {
   /* ヘッダー部分の背景：淡い紫（左）から淡い水色（右）への横向きのグラデーション */
-  --header-bg: linear-gradient(90deg, #e4d9ff 0%, #ddd2ff 40%, #e4efff 100%);
+  /* 共通のグラデーション：左上の淡い水色 → 右下の濃く暗い紫（ログイン画面とヘッダーでそろえる） */
+  --brand-gradient: linear-gradient(135deg, #dff1ff 0%, #cfc8ff 45%, #8a6ad8 100%);
+  --header-bg: var(--brand-gradient);
+  /* ヘッダー部分（ヘッダー＋今日のまとめ、約200px）の中で、左上の水色から右下の濃い紫まで変化させる */
+  --header-band-h: 204px;
   --glass-bg: rgba(255, 255, 255, .55);
   --glass-border: rgba(255, 255, 255, .75);
   --glass-shadow: 0 8px 32px rgba(60, 50, 120, .14);
@@ -757,4 +761,13 @@ body:has(#assistant-slot:empty) .app-header { box-shadow: 0 10px 18px -14px rgba
   .app-header .brand { gap: 5px; }
   .app-header .brand-name { font-size: 13px; }
   .logout-btn { padding: 2px 5px; }
+}
+
+/* ヘッダー部分のグラデーションは、ヘッダー部分の高さの中で左上→右下に変化させる（ログイン画面と同じ配色） */
+.app-header, .assistant-slot, body[data-tab="tasks"] .assistant-slot {
+  background: var(--brand-gradient) 0 0 / 100% var(--header-band-h) no-repeat fixed, #8a6ad8;
+}
+@media (max-width: 900px) {
+  .side-nav { background: var(--brand-gradient) 0 0 / 100% 110px no-repeat fixed, #8a6ad8; }
+  .app-header { background: var(--brand-gradient) 0 0 / 100% 110px no-repeat fixed, #8a6ad8; }
 }
